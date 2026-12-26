@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каталог. Cactus Ceramic</title>
+<meta name="description" content="Блюда-устрицы, тарелки, бокалы и пиалы ручной работы.">
+<meta name="robots" content="noindex"><!-- макет: убрать при запуске настоящего сайта -->
+<meta property="og:title" content="Каталог. Cactus Ceramic"><meta property="og:description" content="Блюда-устрицы, тарелки, бокалы и пиалы ручной работы."><meta property="og:image" content="https://depresar.github.io/cactus-ceramic/assets/img/og.jpg"><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a201f">
+<link rel="icon" href="assets/img/cactus.webp" type="image/webp">
+<link rel="preload" href="assets/fonts/NeutralFace.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/TildaSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="catalog">
+<main id="main">
+<section class="wrap inner"><div class="inner-h"><h1>Каталог</h1><p class="soft">Всё сделано вручную и часто в одном экземпляре. Если вещи нет в наличии, нажмите «Ждать»: напишем, когда появится.</p></div>
+<div class="bar"><div class="tabs" id="cats" role="group" aria-label="Категории"></div><label class="check"><input type="checkbox" id="stock">Только в наличии</label><select id="sort" aria-label="Сортировка"><option value="">Сначала в наличии</option><option value="up">Дешевле</option><option value="down">Дороже</option></select></div>
+<div class="sw" id="sw" role="group" aria-label="Глазурь"></div><div class="cards" id="list"></div></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+{const u=new URLSearchParams(location.search),s={cat:u.get('cat')||'',glaze:u.get('glaze')||'',stock:u.get('stock')==='1',sort:u.get('sort')||''};
+const used=Object.keys(GLAZES).filter(k=>PRODUCTS.some(p=>p.glaze===k));
+const draw=()=>{$('#cats').innerHTML=[['','Всё'],...Object.entries(CATS)].map(([k,t])=>`<button data-cat="${k}" aria-pressed="${s.cat===k}">${t}</button>`).join('');
+$('#sw').innerHTML=used.map(k=>`<button data-gl="${k}" aria-pressed="${s.glaze===k}"><img src="assets/img/gl-${k}.webp" alt="">${GLAZES[k].name}</button>`).join('');
+$('#stock').checked=s.stock;$('#sort').value=s.sort;
+let l=PRODUCTS.filter(p=>(!s.cat||p.cat===s.cat)&&(!s.glaze||p.glaze===s.glaze)&&(!s.stock||p.qty));
+l.sort((a,b)=>s.sort==='up'?a.price-b.price:s.sort==='down'?b.price-a.price:(b.qty>0)-(a.qty>0));
+$('#list').innerHTML=l.length?l.map(card).join(''):'<div class="empty" style="grid-column:1/-1"><p>С такими условиями ничего не нашлось.</p><button class="btn" id="reset"><span>Показать всё</span></button></div>';
+const q=new URLSearchParams();for(const k in s)if(s[k])q.set(k,s[k]===true?1:s[k]);history.replaceState(0,'',q.size?'?'+q:location.pathname);sync()};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cat]'),g=e.target.closest('[data-gl]');if(c)s.cat=c.dataset.cat;else if(g)s.glaze=s.glaze===g.dataset.gl?'':g.dataset.gl;else if(e.target.closest('#reset'))Object.assign(s,{cat:'',glaze:'',stock:false});else return;draw()});
+$('#stock').onchange=e=>{s.stock=e.target.checked;draw()};$('#sort').onchange=e=>{s.sort=e.target.value;draw()};draw()}
+</script>
+</body>
+</html>

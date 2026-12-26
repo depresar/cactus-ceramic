@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный кабинет. Cactus Ceramic</title>
+<meta name="description" content="Заказы и избранное.">
+<meta name="robots" content="noindex"><!-- макет: убрать при запуске настоящего сайта -->
+<meta property="og:title" content="Личный кабинет. Cactus Ceramic"><meta property="og:description" content="Заказы и избранное."><meta property="og:image" content="https://depresar.github.io/cactus-ceramic/assets/img/og.jpg"><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a201f">
+<link rel="icon" href="assets/img/cactus.webp" type="image/webp">
+<link rel="preload" href="assets/fonts/NeutralFace.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/TildaSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="account">
+<main id="main">
+<section class="wrap inner" id="ac"></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+{const c=$('#ac');let tab=location.hash==='#fav'?'fav':'orders';
+const draw=()=>{const u=store.get('user',null),o=store.get('orders',[]),f=fav.all();
+if(!u&&tab!=='fav'){c.innerHTML=`<div class="two-col"><div><h1>Личный кабинет</h1><p class="lead soft" style="margin:24px 0 40px;max-width:26em">История заказов, избранное и данные для быстрой доставки.</p><form id="in" class="fields" style="max-width:560px"><label>Имя<input id="a-name" required autocomplete="name"></label><label>Почта<input id="a-mail" type="email" required autocomplete="email"></label><button class="btn w"><span>Войти</span></button><p class="note w">Это макет: пароль не нужен, данные останутся в вашем браузере.</p></form></div><img src="assets/img/cut/octopus.webp" alt="Блюдо с осьминогом"></div>`;
+$('#in').onsubmit=e=>{e.preventDefault();store.set('user',{name:$('#a-name').value,mail:$('#a-mail').value,tel:''});draw()};return}
+c.innerHTML=`<div class="inner-h"><h1>${tab==='fav'&&!u?'Избранное':'Здравствуйте, '+esc(u.name.split(' ')[0])}</h1>${u?'<button class="under" id="out">Выйти</button>':''}</div>
+<div class="bar"><div class="tabs" role="tablist">${[['orders','Заказы',o.length],['fav','Избранное',f.length],['me','Мои данные','']].map(([k,t,n])=>`<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${t} ${n||''}</button>`).join('')}</div></div>`+
+(tab==='orders'?(o.length?o.map(x=>`<div class="order"><div class="order-h"><span>Заказ ${esc(x.no)} от ${esc(x.at)}</span><span class="soft">${esc(x.by)}: ${esc(x.to)}</span><b>${rub(x.sum)}</b></div><div class="order-i">${x.items.filter(i=>byId(i.id)).map(i=>`<a href="${link(byId(i.id))}"><img src="${cut(byId(i.id))}" alt="${esc(byId(i.id).name)}"></a>`).join('')}</div></div>`).join(''):'<div class="empty"><p>Заказов пока нет.</p><a class="btn" href="catalog.html"><span>Выбрать первую вещь</span></a></div>')
+:tab==='fav'?(f.length?`<div class="cards" style="margin-top:36px">${f.map(i=>card(byId(i))).join('')}</div>`:'<div class="empty"><p>Нажмите на сердце у вещи, которая понравилась, и она окажется здесь.</p><a class="btn" href="catalog.html"><span>В каталог</span></a></div>')
+:`<form id="me" class="fields" style="max-width:700px;margin-top:36px"><label>Имя<input id="m-name" value="${esc(u.name)}" required></label><label>Телефон<input id="m-tel" type="tel" value="${esc(u.tel)}"></label><label class="w">Почта<input id="m-mail" type="email" value="${esc(u.mail)}" required></label><button class="btn"><span>Сохранить</span></button></form>`);
+$('#out')&&($('#out').onclick=()=>{localStorage.removeItem('cactus-user');tab='orders';draw()});
+$('#me')&&($('#me').onsubmit=e=>{e.preventDefault();store.set('user',{name:$('#m-name').value,tel:$('#m-tel').value,mail:$('#m-mail').value});draw();toast('Сохранили')});
+$$('[data-fav]').forEach(b=>b.classList.toggle('on',f.includes(b.dataset.fav)))};
+c.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;history.replaceState(0,'','#'+tab);draw()}});
+addEventListener('hashchange',()=>{tab=location.hash.slice(1)||'orders';draw()});let k=fav.all().join();draw();sync();document.addEventListener('cactus',()=>{const n=fav.all().join();if(n!==k){k=n;if(tab==='fav'){draw()}}})}
+</script>
+</body>
+</html>

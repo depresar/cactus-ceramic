@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оформление заказа. Cactus Ceramic</title>
+<meta name="description" content="Оформление заказа.">
+<meta name="robots" content="noindex"><!-- макет: убрать при запуске настоящего сайта -->
+<meta property="og:title" content="Оформление заказа. Cactus Ceramic"><meta property="og:description" content="Оформление заказа."><meta property="og:image" content="https://depresar.github.io/cactus-ceramic/assets/img/og.jpg"><meta property="og:type" content="website">
+<meta name="theme-color" content="#0a201f">
+<link rel="icon" href="assets/img/cactus.webp" type="image/webp">
+<link rel="preload" href="assets/fonts/NeutralFace.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/TildaSans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="checkout">
+<main id="main">
+<section class="wrap inner" id="co"></section>
+</main>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+{const c=$('#co'),me=store.get('user',{});
+const draw=()=>{const it=cart.items();if(!it.length){c.innerHTML='<h1>Корзина пуста</h1><a class="btn" href="catalog.html"><span>В каталог</span></a>';return}
+c.innerHTML=`<h1>Оформление</h1><div class="two-col"><form id="of"><div class="block"><h2>Кому</h2><div class="fields"><label>Имя и фамилия<input id="o-name" required autocomplete="name" value="${esc(me.name)}"></label><label>Телефон<input id="o-tel" type="tel" required autocomplete="tel" value="${esc(me.tel)}"></label><label class="w">Почта<input id="o-mail" type="email" required autocomplete="email" value="${esc(me.mail)}"></label></div></div>
+<div class="block"><h2>Куда</h2><label class="radio"><input type="radio" name="d" value="Пункт СДЭК" checked><span>Пункт выдачи СДЭК<small>Посылку можно проверить на месте</small></span></label><label class="radio"><input type="radio" name="d" value="Другая транспортная"><span>Другая транспортная компания<small>Если в вашем городе нет СДЭК</small></span></label><div class="fields" style="margin-top:26px"><label>Город<input id="o-city" required autocomplete="address-level2"></label><label>Адрес или пункт<input id="o-addr" required></label><label class="w">Комментарий<textarea id="o-note"></textarea></label></div></div>
+<div class="block"><h2>Оплата</h2><p class="soft">Банковской картой: Visa, MasterCard или МИР.</p><label class="check" style="margin:18px 0"><input type="checkbox" required><span>Согласен на <a class="under" href="privacy.html">обработку данных</a></span></label><button class="btn"><span>Перейти к оплате</span></button><p class="note" style="margin-top:14px">Это макет: оплата не подключена, заказ сохранится только в вашем браузере.</p></div></form>
+<aside class="box"><div>${it.map(line).join('')}</div><div class="sum" style="padding-top:20px"><span>Товары</span><b>${rub(cart.sum())}</b></div><p class="note" style="margin-top:10px">Доставка рассчитывается отдельно, по весу и объёму посылки.</p></aside></div>`;
+$('#of').onsubmit=e=>{e.preventDefault();const o={no:String(Date.now()).slice(-5),at:new Date().toLocaleDateString('ru-RU'),items:cart.items(),sum:cart.sum(),to:$('#o-city').value+', '+$('#o-addr').value,by:$('[name=d]:checked').value};
+store.set('orders',[o,...store.get('orders',[])]);store.set('user',{name:$('#o-name').value,tel:$('#o-tel').value,mail:$('#o-mail').value});done=true;store.set('cart',[]);sync();
+c.innerHTML=`<h1>Заказ ${o.no} принят</h1><p class="lead" style="max-width:32em;margin-bottom:30px">Свяжемся с вами, чтобы согласовать доставку. Дальше бережно упакуем и застрахуем посылку.</p><div class="acts"><a class="btn" href="account.html"><span>Мои заказы</span></a><a class="btn line" href="catalog.html"><span>Вернуться в каталог</span></a></div>`;scrollTo(0,0)}};
+let done=false,k=JSON.stringify(cart.items());draw();document.addEventListener('cactus',()=>{const n=JSON.stringify(cart.items());if(done||n===k)return;k=n;const v=$$('#of input:not([type=radio],[type=checkbox]),#of textarea').map(e=>[e.id,e.value]);draw();v.forEach(([i,x])=>{const e=document.getElementById(i);if(e)e.value=x})})}
+</script>
+</body>
+</html>
