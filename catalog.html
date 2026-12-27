@@ -11,7 +11,7 @@
 <link rel="icon" href="assets/img/cactus.webp" type="image/webp">
 <link rel="preload" href="assets/fonts/NeutralFace.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/TildaSans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=2">
 </head>
 <body data-page="catalog">
 <main id="main">
@@ -19,8 +19,8 @@
 <div class="bar"><div class="tabs" id="cats" role="group" aria-label="Категории"></div><label class="check"><input type="checkbox" id="stock">Только в наличии</label><select id="sort" aria-label="Сортировка"><option value="">Сначала в наличии</option><option value="up">Дешевле</option><option value="down">Дороже</option></select></div>
 <div class="sw" id="sw" role="group" aria-label="Глазурь"></div><div class="cards" id="list"></div></section>
 </main>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=2"></script>
+<script src="assets/js/app.js?v=2"></script>
 <script>
 {const u=new URLSearchParams(location.search),s={cat:u.get('cat')||'',glaze:u.get('glaze')||'',stock:u.get('stock')==='1',sort:u.get('sort')||''};
 const used=Object.keys(GLAZES).filter(k=>PRODUCTS.some(p=>p.glaze===k));

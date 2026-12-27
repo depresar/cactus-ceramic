@@ -16,7 +16,7 @@ const I = {
   heart: '<svg viewBox="0 0 24 24"><path d="M12 20.500C5.500 16 3 12.800 3 9.200 3 6.500 5 4.600 7.500 4.600c1.900 0 3.500 1 4.500 2.900 1-1.900 2.600-2.900 4.500-2.900C19 4.600 21 6.500 21 9.200c0 3.600-2.500 6.800-9 11.300Z"/></svg>',
   bag: '<svg viewBox="0 0 24 24"><path d="M3.500 9.500h17l-1.700 11H5.200zM8 9.500C8 5.500 9.600 3.500 12 3.500s4 2 4 6"/></svg>',
   x: '<svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg>',
-  menu: '<svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg>'
+  arrow: '<svg viewBox="0 0 24 24"><path d="M3 12h18M14 5l7 7-7 7"/></svg>'
 };
 
 /* ---------- корзина и избранное ---------- */
@@ -67,7 +67,7 @@ const logo = `<a class="logo" href="index.html" aria-label="Cactus Ceramic, на
 document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">К содержанию</a>
 <header class="top"><div class="top-in">
   <nav class="nav" aria-label="Основное меню">${nav.slice(0, 3).map(a).join('')}</nav>
-  <button class="ico burger" data-open="menu" aria-label="Меню">${I.menu}</button>
+  <button class="burger" data-open="menu">Меню</button>
   ${logo}
   <div class="tools"><nav class="nav" aria-label="Дополнительное меню">${nav.slice(3).map(a).join('')}</nav>
     <button class="ico" data-open="search" aria-label="Поиск">${I.search}</button>
@@ -76,7 +76,7 @@ document.body.insertAdjacentHTML('afterbegin', `<a class="skip" href="#main">К 
     <button class="ico" data-open="cart" aria-label="Корзина">${I.bag}<i data-count="cart" hidden></i></button></div>
 </div></header>`);
 document.body.insertAdjacentHTML('beforeend', `<footer class="foot"><div class="wrap">
-  <div class="foot-top"><p class="foot-say">Есть идея для подачи или пространства? Расскажите, слепим.</p>
+  <div class="foot-top"${$('#request') ? ' hidden' : ''}><p class="foot-say">Есть идея для подачи или пространства? Расскажите, слепим.</p>
     <div class="foot-act"><a class="btn light" href="portfolio.html#request"><span>Обсудить проект</span></a><a class="tel" href="tel:+79673060926">+7 (967) 306-09-26</a></div></div>
   <div class="foot-cols">
     <div><h4>Магазин</h4>${Object.entries(CATS).map(([k, t]) => `<a href="catalog.html?cat=${k}">${t}</a>`).join('')}</div>
@@ -86,12 +86,14 @@ document.body.insertAdjacentHTML('beforeend', `<footer class="foot"><div class="
   </div>
   <div class="foot-mark" aria-hidden="true">Cactus Ceramic</div></div></footer>
 <dialog class="panel right" id="cart" aria-label="Корзина"></dialog>
-<dialog class="panel left" id="menu" aria-label="Меню"><div class="panel-head">${logo}<button class="ico" data-close aria-label="Закрыть">${I.x}</button></div>
-  <nav class="menu-nav">${nav.map(a).join('')}</nav><div class="menu-foot"><a href="account.html">Личный кабинет</a><a href="account.html#fav">Избранное</a><a href="tel:+79673060926">+7 (967) 306-09-26</a></div></dialog>
+<dialog class="menu" id="menu" aria-label="Меню"><div class="menu-rim" data-contour aria-hidden="true"></div><div class="menu-top"><button class="burger" data-close>Закрыть</button><a class="ico" href="account.html" aria-label="Личный кабинет">${I.user}</a><a class="ico" href="account.html#fav" aria-label="Избранное">${I.heart}<i data-count="fav" hidden></i></a></div>
+  <div class="menu-mid"><nav class="menu-nav">${nav.map(a).join('')}</nav><nav class="menu-cats" aria-label="Разделы каталога">${Object.entries(CATS).map(([k, t]) => `<a href="catalog.html?cat=${k}">${t}</a>`).join('')}</nav></div>
+  <div class="menu-foot"><a class="tel" href="tel:+79673060926">+7 (967) 306-09-26</a><a href="mailto:cactusceramic@yandex.ru">cactusceramic@yandex.ru</a></div></dialog>
 <dialog class="panel topdown" id="search" aria-label="Поиск"><div class="wrap"><div class="search-line">${I.search}<input id="q" type="search" placeholder="Устрица, бокал, кобальт…" aria-label="Поиск по каталогу" autocomplete="off"><button class="ico" data-close aria-label="Закрыть">${I.x}</button></div><div class="search-out" id="found" aria-live="polite"></div></div></dialog>
+<dialog class="gal" id="gal" aria-label="Галерея"></dialog>
 <dialog class="modal" id="wait" aria-label="Сообщить о поступлении"></dialog><div class="toast" role="status"></div>`);
 
-const open = id => { const d = $('#' + id); if (!d.open) d.showModal(); if (id === 'search') { find(''); $('#q').value = ''; $('#q').focus() } };
+const open = id => { const d = $('#' + id); if (!d.open) { d.tabIndex = -1; d.showModal(); d.focus() } if (id === 'search') { find(''); $('#q').value = ''; $('#q').focus() } };
 const toast = t => { const e = $('.toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 4200) };
 
 function drawCart() {
@@ -116,6 +118,8 @@ function find(q) {
 document.addEventListener('click', e => {
   const t = e.target, b = s => t.closest(s); let m;
   if (m = b('[data-open]')) open(m.dataset.open);
+  else if (m = b('[data-gal]')) gallery(m.dataset.gal, +m.dataset.i || 0);
+  else if (m = b('[data-go]')) galGo(m.dataset.go);
   else if (b('[data-close]')) t.closest('dialog').close();
   else if (t.tagName === 'DIALOG') t.close();
   else if (m = b('[data-fav]')) fav.toggle(m.dataset.fav);
@@ -131,6 +135,47 @@ document.addEventListener('submit', e => { const f = e.target.closest('[data-dem
 $('#q').addEventListener('input', e => find(e.target.value));
 $('#q').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); $('#search').close() } });
 addEventListener('storage', sync);
+
+/* ---------- галерея ---------- */
+/* id: проект из PROJECTS или товар ("p:oyster-1") */
+let galN = 0;
+function gallery(id, i = 0) {
+  const pr = PROJECTS.find(p => p.id === id), it = pr ? null : byId(id.slice(2)), d = $('#gal');
+  if (!pr && !it) return;
+  const pics = pr ? pr.pics.map(([n, t]) => [`assets/img/${n}.webp`, t]) : it.photos.map((n, k) => [ph(n), `${it.name}, фото ${k + 1}`]);
+  galN = pics.length;
+  d.innerHTML = `<div class="gal-top"><div><h2>${esc((pr || it).name)}</h2><p>${esc(pr ? pr.kind : it.size)}</p></div><output id="gal-c"></output><button class="ico" data-close aria-label="Закрыть">${I.x}</button></div>
+    <div class="gal-track" tabindex="0">${pics.map(([s, t]) => `<figure><img src="${s}" alt="${esc(t)}" loading="lazy"></figure>`).join('')}</div>
+    <button class="gal-nav prev" data-go="prev" aria-label="Назад">${I.arrow}</button><button class="gal-nav next" data-go="next" aria-label="Вперёд">${I.arrow}</button>
+    <div class="gal-end"><p>${esc(pr ? pr.text : it.lead)}</p><div class="gal-th">${pics.map(([s, t], k) => `<button data-go="${k}" aria-label="${esc(t)}"><img src="${s}" alt=""></button>`).join('')}</div></div>`;
+  open('gal');
+  const tr = $('.gal-track'), mark = () => { const n = Math.round(tr.scrollLeft / tr.clientWidth); $('#gal-c').textContent = `${n + 1} из ${galN}`; $$('.gal-th button').forEach((e, k) => e.setAttribute('aria-current', k === n)) };
+  tr.scrollTo({ left: i * tr.clientWidth, behavior: 'instant' }); tr.addEventListener('scroll', mark, { passive: true }); mark();
+}
+function galGo(w) {
+  const tr = $('.gal-track'), n = Math.round(tr.scrollLeft / tr.clientWidth), k = w === 'prev' ? (n - 1 + galN) % galN : w === 'next' ? (n + 1) % galN : +w;
+  tr.scrollTo({ left: k * tr.clientWidth, behavior: calm ? 'instant' : 'smooth' });
+}
+$('#gal').addEventListener('keydown', e => { const w = { ArrowLeft: 'prev', ArrowRight: 'next' }[e.key]; if (w) { e.preventDefault(); galGo(w) } });
+
+/* ---------- медленная лента: едет сама, но её можно листать пальцем и мышью ---------- */
+function reel(el) {
+  el.innerHTML = [0, 1].map(k => `<div class="reel-set"${k ? ' aria-hidden="true"' : ''}>${PROJECTS.flatMap(p => p.pics.slice(0, 3).map(([n, t], i) => `<button data-gal="${p.id}" data-i="${i}"${k ? ' tabindex="-1"' : ''}><img src="assets/img/${n}.webp" alt="${esc(t)}" loading="lazy" draggable="false"><span>${esc(t)}</span></button>`)).join('')}</div>`).join('');
+  let skip = 0, x = 0, hold = false, seen = false, last = 0, drag = null, wait;
+  const rest = () => { hold = true; clearTimeout(wait); wait = setTimeout(() => { x = el.scrollLeft; hold = false }, 1600) };
+  const step = t => {
+    const dt = Math.min(50, t - last); last = t;
+    if (!hold && seen && !drag && !$('dialog[open]')) { const w = el.scrollWidth / 2; x = (x + dt * .028) % w; el.scrollLeft = x }
+    if (seen) requestAnimationFrame(step);
+  };
+  if (!calm) new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) { last = performance.now(); x = el.scrollLeft; requestAnimationFrame(step) } }).observe(el);
+  ['wheel', 'touchstart', 'touchmove', 'touchend', 'focusin'].forEach(n => el.addEventListener(n, rest, { passive: true }));
+  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') drag = { x: e.clientX, l: el.scrollLeft, moved: false } });
+  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true; if (drag.moved) { const w = el.scrollWidth / 2; el.scrollLeft = ((drag.l - dx) % w + w) % w } });
+  addEventListener('pointerup', () => { if (!drag) return; const m = drag.moved; drag = null; x = el.scrollLeft; if (m) skip = performance.now() + 80 });
+  el.addEventListener('click', e => { if (performance.now() < skip) { e.stopPropagation(); e.preventDefault() } }, true);
+}
+$$('[data-reel]').forEach(reel);
 
 /* ---------- движение ---------- */
 const head = $('.top'), onScroll = () => {

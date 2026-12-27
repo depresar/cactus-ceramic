@@ -11,18 +11,18 @@
 <link rel="icon" href="assets/img/cactus.webp" type="image/webp">
 <link rel="preload" href="assets/fonts/NeutralFace.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/TildaSans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=2">
 </head>
 <body data-page="catalog">
 <main id="main">
 <section class="wrap inner"><div class="prod" id="prod"></div></section>
-<section class="wrap" style="padding-bottom:clamp(72px,10vw,150px)"><div class="head"><h2>Рядом на столе</h2></div><div class="cards" id="more"></div></section>
+<section class="wrap" style="padding-bottom:clamp(64px,8vw,120px)"><div class="head"><h2>Рядом на столе</h2></div><div class="cards" id="more"></div></section>
 </main>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/data.js?v=2"></script>
+<script src="assets/js/app.js?v=2"></script>
 <script>
 {const p=byId(new URLSearchParams(location.search).get('id'))||PRODUCTS[0];document.title=p.name+'. Cactus Ceramic';
-$('#prod').innerHTML=`<div class="prod-pics"><figure class="cut"><img src="${cut(p)}" alt="${esc(p.name)}"></figure>${p.photos.map((n,i)=>`<figure><img src="${ph(n)}" alt="${esc(p.name)}, фото ${i+1}" loading="lazy"></figure>`).join('')}</div>
+$('#prod').innerHTML=`<div class="prod-pics"><figure class="cut"><img src="${cut(p)}" alt="${esc(p.name)}"></figure>${p.photos.map((n,i)=>`<figure><button data-gal="p:${p.id}" data-i="${i}" aria-label="Открыть фото ${i+1}"><img src="${ph(n)}" alt="${esc(p.name)}, фото ${i+1}" loading="lazy"></button></figure>`).join('')}</div>
 <div class="prod-t"><p class="crumbs"><a href="catalog.html">Каталог</a> / <a href="catalog.html?cat=${p.cat}">${CATS[p.cat]}</a></p><h1>${esc(p.name)}</h1><p class="lead">${esc(p.lead)}</p><p class="price">${p.old?`<s>${rub(p.old)}</s> `:''}${rub(p.price)}</p>
 <div class="buy">${p.qty?`<button class="btn" data-add="${p.id}"><span>В корзину</span></button>`:`<button class="btn" data-wait="${p.id}"><i style="font-style:normal">Сообщить о поступлении</i></button>`}<button class="heart" data-fav="${p.id}" aria-label="В избранное">${I.heart}</button></div>
 <div class="txt soft">${p.text.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
